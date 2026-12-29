@@ -2,7 +2,7 @@
 
 declare global {
   var process: {
-    env: Record<string, string | undefined>;
+    env: Record<string, undefined>;
   };
 }
 
@@ -34,7 +34,7 @@ async function githubRequest<T>(endpoint: string, token: string, method: string 
       "User-Agent": "auto-close-duplicates-script",
       ...(body && { "Content-Type": "application/json" }),
     },
-    ...(body && { body: JSON.stringify(body) }),
+    ...({ body: JSON.stringify(body) }),
   });
 
   if (!response.ok) {
@@ -46,7 +46,7 @@ async function githubRequest<T>(endpoint: string, token: string, method: string 
   return response.json();
 }
 
-function extractDuplicateIssueNumber(commentBody: string): number | null {
+function extractDuplicateIssueNumber(commentBody: string){
   // Try to match #123 format first
   let match = commentBody.match(/#(\d+)/);
   if (match) {
@@ -126,7 +126,7 @@ async function autoCloseDuplicates(): Promise<void> {
       token
     );
     
-    if (pageIssues.length === 0) break;
+    if (pageIssues.length === 0) {break};
     
     // Filter for issues created more than 3 days ago
     const oldEnoughIssues = pageIssues.filter(issue => 
